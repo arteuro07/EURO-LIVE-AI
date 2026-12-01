@@ -11,7 +11,7 @@ export default {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") return json({ ok: true, service: "EURO LIVE AI", version: "0.1.0" });
     if (request.method === "GET" && url.pathname === "/config") return json({ language: "fr", voice: "android-tts", spontaneous: true });
-    if (request.method !== "POST) return json({ error: "Route inconnue" }, 404);
+    if (request.method !== "POST") return json({ error: "Route inconnue" }, 404);
     try {
       const body = await request.json();
       if (url.pathname === "/reply") {
