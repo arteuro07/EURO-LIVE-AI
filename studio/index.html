@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090816"><title>EURO VR LIVE — Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#090816;--panel:#141329;--line:#302b52;--pink:#ff315f;--blue:#35c8ff;--muted:#a7a2c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#32205d 0,#090816 58%);color:#fff;font:14px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid #ffffff18;background:#090816cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--pink)}.status{font-size:11px;color:#a9f5d0;border:1px solid #256b55;border-radius:99px;padding:6px 9px}
+main{width:min(1100px,100%);margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr);gap:14px}
+.stage{position:relative;min-height:580px;height:min(76vh,780px);border:1px solid #40366b;border-radius:22px;overflow:hidden;background:linear-gradient(155deg,#161333,#080817 65%);box-shadow:0 20px 70px #0008}
+#avatar{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#090816dd,transparent 30%,transparent 70%,#09081655)}
+.stageTop,.stageBottom{position:absolute;z-index:2;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}.stageTop{top:14px}.stageBottom{bottom:14px}
+.liveTag{background:#f12d60;padding:7px 11px;border-radius:8px;font-weight:900;letter-spacing:1px}.viewers{background:#090816bb;padding:7px 10px;border-radius:8px;color:#fff}
+.nameplate{font-size:22px;font-weight:900;text-shadow:0 2px 12px #000}.sub{font-size:11px;color:#c3bddf}
+.speech{max-width:80%;background:#17142bdc;border:1px solid #55487c;border-radius:14px;padding:10px 12px;line-height:1.4}
+.panel{background:#111024;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}.panel h2{font-size:14px;margin:0 0 12px;letter-spacing:.4px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:1px solid #48416d;border-radius:12px;background:#211d3b;color:#fff;padding:11px 10px;font:600 12px system-ui;cursor:pointer;min-height:42px}
+button.primary{background:linear-gradient(110deg,#ff315f,#a52cff);border:0}button:active{transform:scale(.98)}
+label{display:block;color:var(--muted);font-size:11px;margin:10px 0 5px}input,select,textarea{width:100%;background:#090817;color:#fff;border:1px solid #383253;border-radius:10px;padding:10px;font:13px system-ui}
+small,.hint{color:var(--muted);font-size:11px;line-height:1.5}.log{height:128px;overflow:auto;background:#090817;border-radius:10px;padding:9px;color:#d4cfee;font-size:11px;line-height:1.6}
+.log p{margin:0 0 5px}.good{color:#9df0c6}.warn{color:#ffd38a}
+footer{text-align:center;color:#817b9e;font-size:10px;padding:0 14px 20px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:9px;gap:10px}.stage{height:65vh;min-height:430px;max-height:650px}.panel{padding:12px}header{height:52px}}
+</style>
+</head>
+<body>
+<header><div class="brand">👑 EURO <span>VR LIVE</span></div><div class="status">● STUDIO LOCAL</div></header>
+<main>
+<section>
+<div class="stage">
+<canvas id="avatar"></canvas>
+<div class="stageTop"><div class="liveTag">APERÇU LIVE</div><div class="viewers">◉ <span id="viewerCount">0</span> spectateur</div></div>
+<div class="stageBottom"><div><div class="nameplate">EURO</div><div class="sub">TON COANIMATEUR IA</div></div><div class="speech" id="bubble">Salut la famille ! Bienvenue dans le LIVE 👑</div></div>
+</div>
+<div class="hint" style="padding:9px 3px">Aperçu 3D expérimental : le personnage procédural sera remplacé par le modèle VRM final. L'aperçu n'est pas encore envoyé à TikTok.</div>
+</section>
+<aside>
+<div class="panel"><h2>🎙️ Commandes du personnage</h2><div class="controls">
+<button class="primary" id="hello">Faire parler EURO</button><button id="dance">Danse / salut</button>
+<button id="idle">Animation repos</button><button id="stop">Arrêter la voix</button>
+</div>
+<label for="line">Phrase à prononcer</label><textarea id="line" rows="2">Salut la famille ! Vous êtes en forme aujourd'hui ?</textarea>
+<label for="voice">Voix disponible sur Android</label><select id="voice"><option value="fr-FR">Français (France)</option><option value="fr-CA">Français (Canada)</option></select>
+<p class="hint">La voix utilise la synthèse vocale du navigateur Android si elle est disponible.</p></div>
+<div class="panel"><h2>💬 Connexion IA (préparation)</h2>
+<label for="worker">URL du Worker Cloudflare</label><input id="worker" placeholder="https://euro-live-ai.…workers.dev">
+<label for="comment">Tester une réponse à un commentaire</label><input id="comment" placeholder="Ex. Salut EURO !">
+<div class="controls" style="margin-top:9px"><button class="primary" id="reply">Demander à EURO</button><button id="health">Tester le Worker</button></div>
+</div>
+<div class="panel"><h2>📡 Journal du studio</h2><div class="log" id="log"><p class="good">Studio chargé. Aperçu 3D initialisé.</p><p>En attente d'une action…</p></div></div>
+<div class="hint">TikTok LIVE, commentaires en temps réel, cadeaux et diffusion de l'avatar restent à connecter. Ne partage aucun mot de passe ou cookie TikTok ici.</div>
+</aside>
+</main>
+<footer>EURO VR LIVE · Prototype d'interface · Android / Cloudflare / GitHub</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const canvas=document.querySelector('#avatar'),stage=canvas.parentElement;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#100d25');scene.fog=new THREE.Fog('#100d25',7,15);
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.55,7.4);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;
+scene.add(new THREE.HemisphereLight(0x9caaff,0x24102e,2));
+const key=new THREE.DirectionalLight(0xffd5c0,3);key.position.set(3,5,5);key.castShadow=true;scene.add(key);
+const rim=new THREE.PointLight(0x4a65ff,28,9);rim.position.set(-3,2,1);scene.add(rim);
+const pink=new THREE.PointLight(0xff225f,22,8);pink.position.set(3,1,0);scene.add(pink);
+const mat=(color,roughness=.65,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const skin=mat('#8b513d'),shirt=mat('#11121c'),red=mat('#e51d4e'),hair=mat('#17121b'),white=mat('#f2eaff'),blue=mat('#32caff',.3,.5);
+const root=new THREE.Group();scene.add(root);
+function sphere(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
+function box(parent,x,y,z,sx,sy,sz,material,r=.12){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.scale.set(1,1,1);m.castShadow=true;parent.add(m);return m}
+const torso=new THREE.Group();torso.position.y=.45;root.add(torso);
+sphere(torso,0,.05,0,.85,.95,.42,shirt);
+sphere(torso,-.62,.48,0,.3,.7,.34,red).rotation.z=-.28;sphere(torso,.62,.48,0,.3,.7,.34,red).rotation.z=.28;
+sphere(torso,0,1.12,0,.2,.3,.2,skin);
+const head=new THREE.Group();head.position.set(0,1.72,0);root.add(head);
+sphere(head,0,0,0,.59,.73,.48,skin);
+sphere(head,0,.52,-.02,.61,.32,.49,hair);
+for(let i=0;i<17;i++){const a=(i/17)*Math.PI*2;sphere(head,Math.cos(a)*.43,.57+Math.random()*.18,Math.sin(a)*.32,.16,.2,.15,hair)}
+for(const x of [-.23,.23]){sphere(head,x,.06,.427,.09,.045,.025,white);sphere(head,x,.06,.45,.035,.04,.018,mat('#17121b'))}
+sphere(head,0,-.22,.43,.12,.035,.025,mat('#542c2b'));
+for(const x of [-.66,.66]){const ear=sphere(head,x,-.02,0,.12,.18,.12,skin)}
+// Headphones
+for(const x of [-.62,.62]){const cup=sphere(head,x,-.02,.03,.15,.25,.16,shirt);const ring=sphere(head,x,-.02,.15,.12,.2,.035,blue)}
+const arc=new THREE.Mesh(new THREE.TorusGeometry(.62,.055,12,48,Math.PI),blue);arc.rotation.z=Math.PI;arc.position.set(0,.23,-.08);head.add(arc);
+// arms, hands
+const arms=[];
+for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.72,.95,0);torso.add(pivot);const upper=sphere(pivot,side*.17,-.35,0,.22,.48,.24,shirt);upper.rotation.z=-side*.25;const fore=sphere(pivot,side*.28,-.8,.06,.19,.42,.2,red);fore.rotation.z=-side*.3;sphere(pivot,side*.34,-1.13,.12,.2,.18,.2,skin);arms.push(pivot)}
+// necklace + crown emblem
+const chain=new THREE.Mesh(new THREE.TorusGeometry(.26,.025,8,36,Math.PI),white);chain.position.set(0,.38,.405);chain.rotation.x=Math.PI/2;torso.add(chain);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(3.8,64),mat('#17102d'));floor.rotation.x=-Math.PI/2;floor.position.y=-.63;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.05,.018,8,100),blue);ring.rotation.x=Math.PI/2;ring.position.y=-.6;scene.add(ring);
+for(let i=0;i<5;i++){const orb=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),i%2?blue:red);const a=i*1.25;orb.position.set(Math.cos(a)*2.1,-.52,Math.sin(a)*1.2);scene.add(orb)}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
+let mode='idle',talkUntil=0;const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();root.position.y=Math.sin(t*1.6)*.035;root.rotation.y=Math.sin(t*.55)*.07;head.rotation.y=Math.sin(t*.8)*.06;head.rotation.z=Math.sin(t*1.2)*.025;if(mode==='dance'){root.rotation.y=Math.sin(t*5)*.28;arms[0].rotation.z=Math.sin(t*7)*.75;arms[1].rotation.z=-Math.sin(t*7)*.75}else{arms[0].rotation.z=0;arms[1].rotation.z=0}if(Date.now()<talkUntil){head.scale.y=1+Math.abs(Math.sin(t*17))*.018}else{head.scale.y=1}renderer.render(scene,camera)}animate();
+function log(s,cls=''){const p=document.createElement('p');p.textContent='› '+s;if(cls)p.className=cls;const el=document.querySelector('#log');el.append(p);el.scrollTop=el.scrollHeight}
+function speak(text){if(!('speechSynthesis'in window)){log('Synthèse vocale non disponible sur ce navigateur.','warn');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=document.querySelector('#voice').value;u.rate=1.02;u.pitch=1.05;u.onstart=()=>{talkUntil=Date.now()+Math.max(1200,text.length*65);document.querySelector('#bubble').textContent=text};u.onend=()=>{talkUntil=0};speechSynthesis.speak(u);log('EURO : '+text,'good')}
+document.querySelector('#hello').onclick=()=>speak(document.querySelector('#line').value.trim()||'Salut la famille !');
+document.querySelector('#dance').onclick=()=>{mode='dance';document.querySelector('#bubble').textContent='On met l’ambiance !';log('Animation de salut activée')};
+document.querySelector('#idle').onclick=()=>{mode='idle';log('Animation repos activée')};
+document.querySelector('#stop').onclick=()=>{speechSynthesis?.cancel();talkUntil=0;log('Voix arrêtée')};
+async function api(path,data){const base=document.querySelector('#worker').value.trim().replace(/\/$/,'');if(!base)throw Error('Ajoute d’abord l’URL du Worker Cloudflare');const res=await fetch(base+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});const j=await res.json();if(!res.ok)throw Error(j.detail||j.error||'Erreur HTTP '+res.status);return j}
+document.querySelector('#health').onclick=async()=>{try{const j=await api('/health');log('Cloudflare connecté : '+j.service,'good')}catch(e){log(e.message,'warn')}};
+document.querySelector('#reply').onclick=async()=>{const comment=document.querySelector('#comment').value.trim();if(!comment)return log('Écris un commentaire de test.','warn');try{log('EURO réfléchit…');const j=await api('/reply',{comment});if(j.reply)speak(j.reply)}catch(e){log(e.message,'warn')}};
+</script>
+</body></html>
