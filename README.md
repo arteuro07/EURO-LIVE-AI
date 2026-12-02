@@ -48,3 +48,12 @@ Ne fournis jamais ton mot de passe TikTok au script.
 
 ## Sécurité
 Ne publie aucun jeton Cloudflare, cookie TikTok ou identifiant privé dans le dépôt.
+
+
+## Studio EURO VR LIVE (prototype 0.1)
+Une première interface mobile 3D est disponible dans `studio/index.html`.
+- Ouvrir le fichier via GitHub Pages après activation de Pages, ou servir le dossier `studio` depuis Termux.
+- Dans Termux : `cd ~/EURO-LIVE-AI && python -m http.server 8080 --directory studio`, puis ouvrir `http://127.0.0.1:8080` dans le navigateur du téléphone.
+- Renseigner l'URL du Worker dans le panneau « Connexion IA » pour tester `/health` et `/reply`.
+- L'avatar actuel est une maquette 3D procédurale, pas encore le modèle humanoïde VRM final. La synthèse vocale est celle du navigateur Android.
+- Le studio est une prévisualisation locale : il ne capture pas encore les commentaires TikTok, les cadeaux, ni ne diffuse l'image dans TikTok LIVE.
